@@ -39,6 +39,7 @@
 			[data.waitBetweenWaves + ' с', 'пауза между волнами'],
 		];
 		$('facts').replaceChildren(...facts.map(([value, label]) => el('div', 'fact', `<b>${esc(value)}</b><span>${esc(label)}</span>`)));
+		$('basics-list').replaceChildren(...(data.basics || []).map((text) => el('li', null, esc(text))));
 	}
 
 	// --- Режимы ---
@@ -106,6 +107,7 @@
 
 	// --- Башни ---
 	function shopText(tower) {
+		if (tower.soon) return 'пока недоступна, скоро в магазине';
 		if (typeof tower.shopPrice === 'string') {
 			return /normal/i.test(tower.shopPrice) ? 'открывается за победу в Normal' : esc(tower.shopPrice);
 		}
