@@ -119,7 +119,7 @@
 		const hasDamage = tower.levels.some((l) => l.damage != null);
 		const headers = [{ text: 'Уровень' }, { text: 'Цена', num: true }];
 		if (tower.type === 'Money') headers.push({ text: 'Доход раз в 2 с', num: true });
-		if (tower.type === 'Summon') headers.push({ text: 'Саммон' }, { text: 'Урон саммона', num: true }, { text: 'Перезарядка, с', num: true });
+		if (tower.type === 'Summon') headers.push({ text: 'Саммон' }, { text: 'Здоровье саммона', num: true }, { text: 'Урон саммона', num: true }, { text: 'Перезарядка, с', num: true });
 		if (tower.type === 'Attack') headers.push({ text: 'Урон', num: true }, { text: 'Радиус', num: true }, { text: 'Перезарядка, с', num: true });
 		if (tower.type !== 'Summon') {
 			// у денежной башни радиус - зона установки
@@ -131,7 +131,7 @@
 		const rows = tower.levels.map((l) => {
 			const cells = [String(l.level), number(l.price)];
 			if (tower.type === 'Money') cells.push(number(l.money));
-			if (tower.type === 'Summon') cells.push(esc(l.summon || '—'), number(l.damage), number(l.cool));
+			if (tower.type === 'Summon') cells.push(esc(l.summon || '—'), number(l.summonHealth), number(l.damage), number(l.cool));
 			if (tower.type === 'Attack') cells.push(number(l.damage), number(l.range), number(l.cool));
 			if (tower.type === 'Money' || tower.type === 'Summon') cells.push(number(l.range));
 			return { cells };
@@ -195,9 +195,10 @@
 			const tags = [];
 			if (m.bossIn) tags.push('<span class="badge danger">босс</span>');
 			if (m.invisible) tags.push('<span class="badge">невидимый</span>');
-			const minions = m.minions
-				? m.minions.map((x) => `${x.amount} × ${esc(x.name)} каждые ${x.interval} с`).join(', ')
-				: '';
+			const minions = [
+				m.minions ? m.minions.map((x) => `${x.amount} × ${esc(x.name)} каждые ${x.interval} с`).join(', ') : '',
+				m.ability ? esc(m.ability) : '',
+			].filter(Boolean).join('<br>');
 			return {
 				cells: [
 					`<b>${esc(m.name)}</b> ${tags.join('')}`,
@@ -215,7 +216,7 @@
 			{ text: 'Скорость', num: true },
 			{ text: 'Босс в режимах' },
 			{ text: 'Обычный моб в режимах' },
-			{ text: 'Приспешники босса' },
+			{ text: 'Приспешники и способности' },
 		], rows);
 	}
 

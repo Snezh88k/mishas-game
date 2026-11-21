@@ -70,7 +70,7 @@ for _, name in towerNames do
 				table.insert(levels, {
 					level = i, price = l.price, damage = l.damage, range = l.range, cool = l.cool,
 					money = l.money, summon = l.summon, summonSpeed = l.summonSpeed,
-					abilityDamage = l.abilityDamage, abilityReload = l.abilityReload,
+					abilityDamage = l.abilityDamage, abilityReload = l.abilityReload, summonHealth = l.summonHealth,
 				})
 			end
 		end
@@ -111,12 +111,14 @@ for _, name in monsterNames do
 			table.insert(minions, { name = minion.name, amount = minion.amount, interval = minion.interval })
 		end
 	end
+	local attack = m.attack
+	local ability = attack and string.format('Раз в %d–%d с останавливается и бьёт случайную башню: из-под неё вырастает столб, башня оглушается на %d с (урона ей нет), а саммонам рядом он наносит %d урона.', attack.intervalMin, attack.intervalMax, attack.stunTime, attack.summonDamage) or nil
 	-- Боссовые роли нужны для каждого моба, который где-то босс; обычные - только для таких мобов
 	-- (чтобы видно было, где он не босс). Остальным мобам роли не пишем.
 	local role = roles[name]
 	local isBossSomewhere = role and next(role.bossIn) ~= nil
 	table.insert(out.monsters, {
-		name = name, health = m.health, speed = m.speed, invisible = m.invisible or nil, minions = minions,
+		name = name, health = m.health, speed = m.speed, invisible = m.invisible or nil, minions = minions, ability = ability,
 		bossIn = isBossSomewhere and role.bossIn or nil,
 		normalIn = isBossSomewhere and next(role.normalIn) ~= nil and role.normalIn or nil,
 	})
