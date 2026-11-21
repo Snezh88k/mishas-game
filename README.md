@@ -39,8 +39,24 @@
 node tools/build-guide.js
 ```
 
-Файл `GuideData.luau` руками не правят. Сам планшет — `StarterPlayerScripts/GuideTablet.local.luau`
-(цвета, размеры и раскладка — в начале файла).
+Файл `GuideData.luau` руками не правят. Логика планшета — `StarterPlayerScripts/GuideTablet.local.luau`,
+а **внешний вид правится руками в Studio**, в StarterGui (эти объекты лежат только в place лобби,
+в файлах проекта их нет):
+
+- `GuideTablet` — ярлык `Launcher`, затемнение `Overlay` и сам планшет `Tablet` (рамка, экран,
+  боковая панель, область страницы, панель листания). Положение и размер планшета в редакторе
+  оставлены «открытыми» — скрипт сам сворачивает его при старте.
+- `GuideTemplates.Library` — шаблоны блоков, которые скрипт клонирует в страницы: `Title`,
+  `Subtitle`, `Paragraph`, `Callout`, `ChipRow`/`Chip`, `FactsRow`/`Fact`, `Table`/`TableRow`/
+  `TableCell`/`TableHeaderCell`, `TowerHeader`, `SectionButton`. Меняйте шрифты, цвета, отступы,
+  скругления — изменения подхватятся. Названия объектов и вложенных элементов (`Value`, `Caption`,
+  `Icon`, `TowerName`, ...) менять нельзя: скрипт ищет их по имени.
+- У шаблона `Table` высоты строк и цвета строк заданы атрибутами (`RowHeight`, `HeaderHeight`,
+  `AltRowColor`, `HeaderColor`).
+- Чтобы увидеть интерфейс в редакторе, включите `Enabled` у `GuideTablet` или `GuideTemplates`
+  (в игре скрипт управляет этим сам: оба выключены, `GuideTablet` включается после заставки).
+- Цвета «по смыслу» (серый, красный, золотой текст, выбранный раздел) задаются в `COLOR`
+  в начале скрипта.
 
 ## Тексты, которые не берутся из игры
 
