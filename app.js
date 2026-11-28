@@ -202,7 +202,7 @@
 			return {
 				cells: [
 					`<b>${esc(m.name)}</b> ${tags.join('')}`,
-					number(m.health),
+					number(m.health) + Object.entries(m.modeHealth || {}).map(([mode, hp]) => `<br><small>в ${esc(mode)}: ${number(hp)}</small>`).join(''),
 					number(m.speed),
 					m.bossIn ? byMode(m.bossIn) : '—',
 					m.normalIn ? byMode(m.normalIn) : '—',

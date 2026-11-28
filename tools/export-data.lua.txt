@@ -18,7 +18,7 @@ local HM = require(Data.ModeHealthMultiplier)
 local WR = require(Data.WaveReward)
 local Attempts = require(RS.Modules.Game.AttemptsModule)
 out.modes = {}
-for _, name in { 'Easy', 'Medium', 'Normal', 'Madness' } do
+for _, name in { 'Easy', 'Normal', 'Medium', 'Madness' } do
 	local module = Data.Waves:FindFirstChild(name)
 	local entry = { name = name }
 	if module then
@@ -74,7 +74,7 @@ for _, name in towerNames do
 				})
 			end
 		end
-		table.insert(out.towers, { name = name, type = tower.typeTower, limit = tower.limit, shopPrice = tower.shopPrice, levels = levels })
+		table.insert(out.towers, { name = name, type = tower.typeTower, limit = tower.limit, shopPrice = tower.shopPrice, image = tower.image ~= '' and tower.image or nil, levels = levels })
 	end
 end
 
@@ -118,7 +118,7 @@ for _, name in monsterNames do
 	local role = roles[name]
 	local isBossSomewhere = role and next(role.bossIn) ~= nil
 	table.insert(out.monsters, {
-		name = name, health = m.health, speed = m.speed, invisible = m.invisible or nil, minions = minions, ability = ability,
+		name = name, health = m.health, speed = m.speed, invisible = m.invisible or nil, minions = minions, ability = ability, modeHealth = m.modeHealth,
 		bossIn = isBossSomewhere and role.bossIn or nil,
 		normalIn = isBossSomewhere and next(role.normalIn) ~= nil and role.normalIn or nil,
 	})
