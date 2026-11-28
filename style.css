@@ -88,7 +88,10 @@ th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--li
 th { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
 tr:last-child td { border-bottom: 0; }
 /* В таблице мобов текстовые колонки (роль в режимах, приспешники) переносятся по словам. */
-#monsters-table td:nth-child(n+4) { white-space: normal; min-width: 170px; }
+#monsters-table th { white-space: normal; }
+#monsters-table th, #monsters-table td { padding-left: 10px; padding-right: 10px; }
+#monsters-table td:nth-child(n+4) { white-space: normal; min-width: 130px; }
+#monsters-table td:nth-child(6) { min-width: 240px; }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tr.soon td { color: var(--muted); }
 
