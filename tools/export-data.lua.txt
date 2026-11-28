@@ -113,6 +113,14 @@ for _, name in monsterNames do
 	end
 	local attack = m.attack
 	local ability = attack and string.format('Раз в %d–%d с останавливается и бьёт случайную башню: из-под неё вырастает столб, башня оглушается на %d с (урона ей нет), а саммонам рядом он наносит %d урона.', attack.intervalMin, attack.intervalMax, attack.stunTime, attack.summonDamage) or nil
+	local rage = m.rage
+	if rage then
+		local rageText = string.format('Когда остаётся %d%% здоровья, впадает в ярость и идёт в %s раза быстрее.', rage.atHealth * 100, tostring(rage.speedMultiplier or 1))
+		if rage.atHealth == 0.5 then
+			rageText = string.format('Когда остаётся половина здоровья, впадает в ярость и идёт в %s раза быстрее.', tostring(rage.speedMultiplier or 1))
+		end
+		ability = ability and (ability .. ' ' .. rageText) or rageText
+	end
 	-- Боссовые роли нужны для каждого моба, который где-то босс; обычные - только для таких мобов
 	-- (чтобы видно было, где он не босс). Остальным мобам роли не пишем.
 	local role = roles[name]
