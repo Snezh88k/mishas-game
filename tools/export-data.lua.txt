@@ -18,7 +18,7 @@ local HM = require(Data.ModeHealthMultiplier)
 local WR = require(Data.WaveReward)
 local Attempts = require(RS.Modules.Game.AttemptsModule)
 out.modes = {}
-for _, name in { 'Easy', 'Normal', 'Medium', 'Madness' } do
+for _, name in { 'Easy', 'Medium', 'Normal', 'Madness' } do
 	local module = Data.Waves:FindFirstChild(name)
 	local entry = { name = name }
 	if module then
