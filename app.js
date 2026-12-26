@@ -211,7 +211,7 @@
 			`Получить: ${shopText(tower)}`,
 		];
 
-		const head = el('div', 'tower-head', `<h3>${esc(tower.name)}${tower.soon ? '<span class="badge danger">скоро в магазине</span>' : ''}${tower.unbalanced ? '<span class="badge danger">не сбалансирована</span>' : ''}</h3>`);
+		const head = el('div', 'tower-head', `${tower.img ? `<img class="thumb big" src="${esc(tower.img)}" alt="">` : ''}<h3>${esc(tower.name)}${tower.soon ? '<span class="badge danger">скоро в магазине</span>' : ''}${tower.unbalanced ? '<span class="badge danger">не сбалансирована</span>' : ''}</h3>`);
 		const chipRow = el('div', 'chips', chips.map((c) => `<span class="chip">${c}</span>`).join(''));
 		const wrap = el('div', 'table-scroll');
 		const t = el('table');
@@ -280,7 +280,7 @@
 			].filter(Boolean).join('<br>');
 			return {
 				cells: [
-					`<b>${esc(m.name)}</b> ${tags.join('')}`,
+					`<div class="who">${m.img ? `<img class="thumb" src="${esc(m.img)}" alt="" loading="lazy">` : ''}<div><b>${esc(m.name)}</b> ${tags.join('')}</div></div>`,
 					number(m.health) + Object.entries(m.modeHealth || {}).map(([mode, hp]) => `<br><small>в ${esc(mode)}: ${number(hp)}</small>`).join(''),
 					number(m.speed),
 					m.bossIn ? byMode(m.bossIn) : '—',

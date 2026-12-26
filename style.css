@@ -141,3 +141,10 @@ tr.soon td { color: var(--muted); }
 
 footer { margin: 48px 0 32px; color: var(--muted); font-size: 14px; }
 code { background: var(--accent-soft); padding: 1px 6px; border-radius: 6px; }
+
+/* Картинки существ и башен (белый фон файлов - в скруглённой плитке) */
+.thumb { width: 48px; height: 48px; object-fit: contain; background: #fff; border: 1px solid var(--line); border-radius: 10px; flex: none; }
+.thumb.big { width: 72px; height: 72px; border-radius: 14px; }
+.who { display: flex; align-items: center; gap: 10px; }
+.tower-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.tower-head h3 { margin: 0; }
