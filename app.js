@@ -121,7 +121,7 @@
 		const hasDamage = tower.levels.some((l) => l.damage != null);
 		const headers = [{ text: 'Уровень' }, { text: 'Цена', num: true }];
 		if (tower.type === 'Money') headers.push({ text: 'Доход раз в 2 с', num: true });
-		if (tower.type === 'Summon') headers.push({ text: 'Саммон' }, { text: 'Здоровье саммона', num: true }, { text: 'Урон саммона', num: true }, { text: 'Перезарядка, с', num: true });
+		if (tower.type === 'Summon') headers.push({ text: 'Саммон' }, { text: 'Здоровье саммона', num: true }, { text: 'Урон саммона', num: true }, { text: 'Саммон раз в, с', num: true });
 		if (tower.type === 'Attack') headers.push({ text: 'Урон', num: true }, { text: 'Радиус', num: true }, { text: 'Перезарядка, с', num: true });
 		if (tower.type !== 'Summon') {
 			// у денежной башни радиус - зона установки
@@ -158,7 +158,11 @@
 			notes.push(`Способность на ${last.level} уровне: ${number(last.abilityDamage)} урона, перезарядка ${number(last.abilityReload)} с. Кнопка есть на карточке башни в окне башен, перезарядка у каждой башни своя.`);
 		}
 		if (tower.type === 'Summon') {
-			notes.push('Собственной атаки нет: по кнопке Summon на своей карточке в окне башен башня вызывает саммона своего уровня. Саммон идёт по пути назад к спавну, проходит сквозь мобов и один раз бьёт каждого, до кого дотянулся. Перезарядка у каждой башни своя, прокачка её не сбрасывает.');
+			notes.push('Собственной атаки нет и кнопки призыва тоже: башня сама раз в несколько секунд выпускает саммона своего уровня в начале пути. Саммон идёт к базе, проходит сквозь мобов и один раз бьёт каждого, до кого дотянулся. Таймер каждой башни свой, прокачка его не сбрасывает.');
+			const boosts = tower.levels.filter((l) => l.boostSpeed);
+			if (boosts.length) {
+				notes.push('Со 2 уровня командир постоянно ускоряет атаку башен рядом с собой: ' + boosts.map((l) => `${l.level} ур. — на ${Math.round(l.boostSpeed * 100)}% быстрее в радиусе ${l.boostRadius}`).join('; ') + '. Бусты нескольких командиров не складываются, действует сильнейший.');
+			}
 		}
 		for (const note of tower.notes || []) notes.push(note);
 		if (hasDamage && tower.type === 'Attack') {

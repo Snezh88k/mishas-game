@@ -76,7 +76,7 @@ for _, name in towerNames do
 				table.insert(levels, {
 					level = i, price = l.price, damage = l.damage, range = l.range, cool = l.cool,
 					money = l.money, summon = l.summon, summonSpeed = l.summonSpeed,
-					abilityDamage = l.abilityDamage, abilityReload = l.abilityReload, summonHealth = l.summonHealth,
+					abilityDamage = l.abilityDamage, boostRadius = l.boostRadius, boostSpeed = l.boostSpeed, abilityReload = l.abilityReload, summonHealth = l.summonHealth,
 				})
 			end
 		end
