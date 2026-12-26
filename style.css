@@ -62,7 +62,7 @@ body {
 .top-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; flex-wrap: wrap; }
 .brand { display: flex; align-items: center; color: var(--text); text-decoration: none; }
 /* Логотип чёрный на белом: в светлой теме белый фон гасим multiply, в тёмной - инвертируем и гасим screen. */
-.brand img { height: 25px; width: auto; display: block; mix-blend-mode: multiply; }
+.brand img { height: 38px; width: auto; display: block; mix-blend-mode: multiply; }
 @media (prefers-color-scheme: dark) {
 	.brand img { filter: invert(1); mix-blend-mode: screen; }
 }
