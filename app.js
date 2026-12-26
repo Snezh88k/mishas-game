@@ -107,11 +107,13 @@
 
 	// --- Башни ---
 	function shopText(tower) {
+		if (tower.adminOnly) return 'пока только для админов';
 		if (tower.soon) return 'пока недоступна, скоро в магазине';
 		if (typeof tower.shopPrice === 'string') {
 			return /normal/i.test(tower.shopPrice) ? 'открывается за победу в Normal' : esc(tower.shopPrice);
 		}
-		return tower.shopPrice ? `${number(tower.shopPrice)} в магазине лобби` : '—';
+		const level = tower.requiresLevel ? `, нужен ${tower.requiresLevel} уровень` : '';
+		return tower.shopPrice ? `${number(tower.shopPrice)} в магазине лобби${level}` : '—';
 	}
 
 	function renderTower(tower) {
@@ -143,7 +145,7 @@
 			`Получить: ${shopText(tower)}`,
 		];
 
-		const head = el('div', 'tower-head', `<h3>${esc(tower.name)}${tower.soon ? '<span class="badge danger">скоро в магазине</span>' : ''}</h3>`);
+		const head = el('div', 'tower-head', `<h3>${esc(tower.name)}${tower.soon ? '<span class="badge danger">скоро в магазине</span>' : ''}${tower.unbalanced ? '<span class="badge danger">не сбалансирована</span>' : ''}</h3>`);
 		const chipRow = el('div', 'chips', chips.map((c) => `<span class="chip">${c}</span>`).join(''));
 		const wrap = el('div', 'table-scroll');
 		const t = el('table');
@@ -153,11 +155,12 @@
 		const notes = [];
 		const last = tower.levels[tower.levels.length - 1];
 		if (last && last.abilityDamage) {
-			notes.push(`Способность на ${last.level} уровне: ${number(last.abilityDamage)} урона, перезарядка ${number(last.abilityReload)} с.`);
+			notes.push(`Способность на ${last.level} уровне: ${number(last.abilityDamage)} урона, перезарядка ${number(last.abilityReload)} с. Кнопка есть на карточке башни в окне башен, перезарядка у каждой башни своя.`);
 		}
 		if (tower.type === 'Summon') {
-			notes.push('Собственной атаки нет: по кнопке Summon в окне башен каждая башня по очереди вызывает саммона своего уровня. Саммон идёт по пути назад к спавну, проходит сквозь мобов и один раз бьёт каждого, до кого дотянулся. Перезарядка кнопки общая, новая башня её не сбрасывает.');
+			notes.push('Собственной атаки нет: по кнопке Summon на своей карточке в окне башен башня вызывает саммона своего уровня. Саммон идёт по пути назад к спавну, проходит сквозь мобов и один раз бьёт каждого, до кого дотянулся. Перезарядка у каждой башни своя, прокачка её не сбрасывает.');
 		}
+		for (const note of tower.notes || []) notes.push(note);
 		if (hasDamage && tower.type === 'Attack') {
 			notes.push('Невидимых мобов видят башни от 2 уровня.');
 		}
@@ -195,9 +198,14 @@
 			const tags = [];
 			if (m.bossIn) tags.push('<span class="badge danger">босс</span>');
 			if (m.invisible) tags.push('<span class="badge">невидимый</span>');
+			if (m.newYear) tags.push('<span class="badge gold">новогодний</span><span class="badge danger">не сбалансирован</span>');
+			if (m.unused) tags.push('<span class="badge">нет в волнах</span>');
 			const minions = [
 				m.minions ? m.minions.map((x) => `${x.amount} × ${esc(x.name)} каждые ${x.interval} с`).join(', ') : '',
 				m.ability ? esc(m.ability) : '',
+				m.minionChance ? `Новогодний моб: выходит вместо крипа босса с шансом ${m.minionChance}%.` : '',
+				m.unbalancedNote ? esc(m.unbalancedNote) : '',
+				m.points ? `За убийство каждый игрок получает ${m.points} новогодних конфет.` : '',
 			].filter(Boolean).join('<br>');
 			return {
 				cells: [
@@ -244,10 +252,18 @@
 		return many;
 	}
 
+	// --- В работе ---
+	function renderWip() {
+		const cards = (data.wip || []).map((item) => el('div', 'card',
+			`<h3>${esc(item.title)}<span class="badge${item.kind ? ' ' + item.kind : ''}">${esc(item.status)}</span></h3><p>${esc(item.text)}</p>`));
+		$('wip-cards').replaceChildren(...cards);
+	}
+
 	renderAnnounce();
 	renderFacts();
 	renderModes();
 	renderMaps();
 	renderTowers();
 	renderMonsters();
+	renderWip();
 })();

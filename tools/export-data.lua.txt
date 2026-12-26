@@ -52,7 +52,13 @@ local CM = require(Data.ComplexityMaps)
 local CMul = require(Data.ComplexityMultiplier)
 out.complexities = {}
 for _, name in { 'Casual', 'Easy', 'Medium', 'Hard', 'Crazy', 'Extreme', 'Chaos' } do
-	table.insert(out.complexities, { name = name, multiplier = CMul[name], maps = CM[name] or {} })
+	local maps = {}
+	for _, mapName in CM[name] or {} do
+		-- карта без путей мобов ещё не готова - помечаем "скоро"
+		local ready = require(RS.Modules.Game.MapRoutes).hasRoutes(RS.Maps:FindFirstChild(mapName))
+		table.insert(maps, ready and mapName or (mapName .. ' (скоро)'))
+	end
+	table.insert(out.complexities, { name = name, multiplier = CMul[name], maps = maps })
 end
 
 local TD = require(RS.TowersData)
@@ -98,6 +104,7 @@ for _, modeEntry in out.modes do
 end
 
 local MD = require(Data.MonsterData)
+local NY = require(Data.NewYearMinions)
 out.monsters = {}
 local monsterNames = {}
 for name in MD do table.insert(monsterNames, name) end
@@ -139,7 +146,7 @@ for _, name in monsterNames do
 	local role = roles[name]
 	local isBossSomewhere = role and next(role.bossIn) ~= nil
 	table.insert(out.monsters, {
-		name = name, health = m.health, speed = m.speed, invisible = m.invisible or nil, minions = minions, ability = ability, modeHealth = m.modeHealth,
+		name = name, minionChance = NY.enabled and NY.chances[name] or nil, points = NY.points[name], health = m.health, speed = m.speed, invisible = m.invisible or nil, minions = minions, ability = ability, modeHealth = m.modeHealth,
 		bossIn = isBossSomewhere and role.bossIn or nil,
 		normalIn = isBossSomewhere and next(role.normalIn) ~= nil and role.normalIn or nil,
 	})
