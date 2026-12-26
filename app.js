@@ -259,6 +259,17 @@
 		$('wip-cards').replaceChildren(...cards);
 	}
 
+	// --- Дата последнего обновления сайта (data.lastUpdate = "ГГГГ-ММ-ДД"; правится при каждом обновлении) ---
+	function renderLastUpdate() {
+		if (!data.lastUpdate) return;
+		const [year, month, day] = data.lastUpdate.split('-').map(Number);
+		const text = new Date(year, month - 1, day).toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+		const box = $('last-update');
+		box.textContent = `Сайт обновлён: ${text}`;
+		box.hidden = false;
+	}
+
+	renderLastUpdate();
 	renderAnnounce();
 	renderFacts();
 	renderModes();
