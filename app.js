@@ -52,11 +52,12 @@
 			{ text: 'Мобов', num: true },
 			{ text: 'Боссы' },
 			{ text: 'Здоровье мобов', num: true },
+			{ text: 'HP всех мобов', num: true },
 			{ text: 'Награда за победу', num: true },
 			{ text: 'Попытки' },
 		], data.modes.map((m) => {
 			if (m.comingSoon) {
-				return { soon: true, cells: [`<b>${esc(m.name)}</b>`, '—', '—', 'скоро', '—', '—', '—'] };
+				return { soon: true, cells: [`<b>${esc(m.name)}</b>`, '—', '—', 'скоро', '—', '—', '—', '—'] };
 			}
 			return {
 				cells: [
@@ -65,6 +66,7 @@
 					number(m.mobs),
 					[...new Set(m.bossNames)].map(esc).join(', '),
 					times(m.healthMultiplier),
+					number(Math.round(modeHealth(m))),
 					number(m.finalReward),
 					m.attemptsPerDay ? `${m.attemptsPerDay} игр в сутки` : 'без лимита',
 				],
@@ -105,9 +107,30 @@
 		$('maps-cards').replaceChildren(...cards);
 	}
 
+	// --- Суммарное HP ---
+	// Здоровье моба в режиме: своё (modeHealth) или базовое x множитель режима. У Rook King после
+	// превращения здоровье ставится на min(phase2Cap, максимум / 2) - это вторая фаза, её тоже считаем.
+	// Приспешники боссов и мобы, выходящие из hromb после смерти, в сумму не входят.
+	function mobHealth(name, mode) {
+		const monster = data.monsters.find((m) => m.name === name);
+		if (!monster) return 0;
+		const modeData = data.modes.find((m) => m.name === mode.name);
+		const own = monster.modeHealth && monster.modeHealth[mode.name];
+		const hp = own != null ? own : monster.health * (modeData ? modeData.healthMultiplier : 1);
+		return monster.phase2Cap ? hp + Math.min(monster.phase2Cap, hp / 2) : hp;
+	}
+
+	function waveHealth(groups, mode) {
+		return groups.reduce((sum, [name, amount]) => sum + mobHealth(name, mode) * amount, 0);
+	}
+
+	function modeHealth(mode) {
+		return (data.waves[mode.name] || []).reduce((sum, groups) => sum + waveHealth(groups, mode), 0);
+	}
+
 	// --- Волны ---
 	// Мобы одного типа в волне складываются: [["sphere",1],["cube",1],["sphere",1]] -> sphere ×2, cube ×1.
-	function waveRow(index, groups) {
+	function waveRow(index, groups, mode) {
 		const sums = new Map();
 		for (const [name, amount, boss] of groups) {
 			const entry = sums.get(name) || { amount: 0, boss: false };
@@ -118,7 +141,7 @@
 		const text = [...sums].map(([name, e]) =>
 			`${esc(name)} ×${number(e.amount)}${e.boss ? ' <span class="badge danger">босс</span>' : ''}`).join(', ');
 		const total = [...sums.values()].reduce((s, e) => s + e.amount, 0);
-		return { cells: [String(index + 1), text, number(total)] };
+		return { cells: [String(index + 1), text, number(total), number(Math.round(waveHealth(groups, mode)))] };
 	}
 
 	function renderWaves() {
@@ -139,7 +162,11 @@
 				{ text: 'Волна', num: true },
 				{ text: 'Мобы' },
 				{ text: 'Всего', num: true },
-			], data.waves[modes[index].name].map((groups, i) => waveRow(i, groups)));
+				{ text: 'Суммарное HP', num: true },
+			], [
+				...data.waves[modes[index].name].map((groups, i) => waveRow(i, groups, modes[index])),
+				{ cells: ['<b>Итого</b>', `<b>${esc(modes[index].name)}</b>`, `<b>${number(modes[index].mobs)}</b>`, `<b>${number(Math.round(modeHealth(modes[index])))}</b>`] },
+			]);
 		}
 		if (modes.length) select(0);
 	}
