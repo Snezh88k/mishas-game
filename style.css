@@ -97,8 +97,25 @@ tr:last-child td { border-bottom: 0; }
 /* В таблице мобов текстовые колонки (роль в режимах, приспешники) переносятся по словам. */
 #monsters-table th { white-space: normal; }
 #monsters-table th, #monsters-table td { padding-left: 10px; padding-right: 10px; }
-#monsters-table td:nth-child(n+4) { white-space: normal; min-width: 130px; }
-#monsters-table td:nth-child(6) { min-width: 240px; }
+#monsters-table { table-layout: fixed; min-width: 0; }
+#monsters-table td { white-space: normal; overflow-wrap: anywhere; vertical-align: top; }
+#monsters-table th:nth-child(1) { width: 20%; }
+#monsters-table th:nth-child(2) { width: 9%; }
+#monsters-table th:nth-child(3) { width: 8%; }
+#monsters-table th:nth-child(4), #monsters-table th:nth-child(5) { width: 15%; }
+#monsters-table th:nth-child(6) { width: 33%; }
+@media (max-width: 760px) {
+	/* На телефоне таблица мобов превращается в список карточек, без горизонтального скролла. */
+	#monsters-table, #monsters-table tbody, #monsters-table tr, #monsters-table td { display: block; width: 100%; }
+	#monsters-table thead { display: none; }
+	#monsters-table tr { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+	#monsters-table td { border: 0; padding: 3px 0; }
+	#monsters-table td:nth-child(2)::before { content: 'Здоровье: '; color: var(--muted); }
+	#monsters-table td:nth-child(3)::before { content: 'Скорость: '; color: var(--muted); }
+	#monsters-table td:nth-child(4)::before { content: 'Босс в режимах: '; color: var(--muted); }
+	#monsters-table td:nth-child(5)::before { content: 'Обычный моб в режимах: '; color: var(--muted); }
+	#monsters-table td.num { text-align: left; }
+}
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 tr.soon td { color: var(--muted); }
 
