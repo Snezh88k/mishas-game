@@ -105,6 +105,45 @@
 		$('maps-cards').replaceChildren(...cards);
 	}
 
+	// --- Волны ---
+	// Мобы одного типа в волне складываются: [["sphere",1],["cube",1],["sphere",1]] -> sphere ×2, cube ×1.
+	function waveRow(index, groups) {
+		const sums = new Map();
+		for (const [name, amount, boss] of groups) {
+			const entry = sums.get(name) || { amount: 0, boss: false };
+			entry.amount += amount;
+			entry.boss = entry.boss || !!boss;
+			sums.set(name, entry);
+		}
+		const text = [...sums].map(([name, e]) =>
+			`${esc(name)} ×${number(e.amount)}${e.boss ? ' <span class="badge danger">босс</span>' : ''}`).join(', ');
+		const total = [...sums.values()].reduce((s, e) => s + e.amount, 0);
+		return { cells: [String(index + 1), text, number(total)] };
+	}
+
+	function renderWaves() {
+		const modes = data.modes.filter((m) => data.waves && data.waves[m.name]);
+		const tabs = $('wave-tabs');
+		const buttons = modes.map((mode, index) => {
+			const b = el('button', 'tab', esc(mode.name));
+			b.type = 'button';
+			b.setAttribute('role', 'tab');
+			b.addEventListener('click', () => select(index));
+			return b;
+		});
+		tabs.replaceChildren(...buttons);
+
+		function select(index) {
+			buttons.forEach((b, i) => b.setAttribute('aria-selected', String(i === index)));
+			table($('waves-table'), [
+				{ text: 'Волна', num: true },
+				{ text: 'Мобы' },
+				{ text: 'Всего', num: true },
+			], data.waves[modes[index].name].map((groups, i) => waveRow(i, groups)));
+		}
+		if (modes.length) select(0);
+	}
+
 	// --- Башни ---
 	function shopText(tower) {
 		if (tower.adminOnly) return 'пока только для админов';
@@ -203,6 +242,7 @@
 			if (m.bossIn) tags.push('<span class="badge danger">босс</span>');
 			if (m.invisible) tags.push('<span class="badge">невидимый</span>');
 			if (m.newYear) tags.push('<span class="badge gold">новогодний</span><span class="badge danger">не сбалансирован</span>');
+			if (m.isNew) tags.push('<span class="badge gold">новый</span>');
 			if (m.unused) tags.push('<span class="badge">нет в волнах</span>');
 			const minions = [
 				m.minions ? m.minions.map((x) => `${x.amount} × ${esc(x.name)} каждые ${x.interval} с`).join(', ') : '',
@@ -278,6 +318,7 @@
 	renderFacts();
 	renderModes();
 	renderMaps();
+	renderWaves();
 	renderTowers();
 	renderMonsters();
 	renderWip();
